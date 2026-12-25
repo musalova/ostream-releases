@@ -1,0 +1,12 @@
+{
+  "windows": {
+    "version": "1.0.0",
+    "url": "https://github.com/musalova/ostream-releases/releases/download/desktop-v1.0.0/OStream-Portable.exe",
+    "size": "112 MB"
+  },
+  "android": {
+    "version": "1.0.0",
+    "url": "https://github.com/musalova/ostream-releases/releases/download/android-v1.0.0/OStream-Android.apk",
+    "size": "1.1 MB"
+  }
+}

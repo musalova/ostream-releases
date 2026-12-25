@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OStream — Browser con adblock e streaming-recovery</title>
+<meta name="description" content="Scarica OStream per Windows e Android: il browser con adblock integrato, scudo anti-popup e ripresa automatica dello streaming.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Ccircle cx='256' cy='256' r='200' fill='%232dd4bf'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0a0e14; --bg2: #111722; --card: #151d2b; --border: #223047;
+    --teal: #2dd4bf; --teal-light: #8ff7e3; --sunset: #ff9e3d; --sunset-light: #ffd28f;
+    --text: #e8eef6; --muted: #8b9bb4;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .glow {
+    position: fixed; border-radius: 50%; filter: blur(120px); opacity: .14;
+    pointer-events: none; z-index: 0;
+  }
+  .glow-1 { width: 500px; height: 500px; background: var(--teal); top: -150px; left: -100px; }
+  .glow-2 { width: 400px; height: 400px; background: var(--sunset); bottom: -100px; right: -80px; }
+  .container { max-width: 980px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+  header { text-align: center; padding: 64px 0 40px; }
+  .logo { width: 120px; height: 120px; margin-bottom: 20px; filter: drop-shadow(0 0 30px rgba(45,212,191,.35)); }
+  h1 {
+    font-size: 3.2rem; font-weight: 800; letter-spacing: -1px;
+    background: linear-gradient(100deg, var(--teal-light) 10%, var(--teal) 40%, var(--sunset-light) 70%, var(--sunset) 95%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .tagline { color: var(--muted); font-size: 1.15rem; margin-top: 12px; max-width: 560px; margin-left: auto; margin-right: auto; line-height: 1.55; }
+  .tagline b { color: var(--text); font-weight: 600; }
+  .downloads { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 44px 0 20px; }
+  @media (max-width: 680px) { .downloads { grid-template-columns: 1fr; } h1 { font-size: 2.4rem; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 28px; transition: transform .2s, border-color .2s, box-shadow .2s;
+    position: relative; overflow: hidden;
+  }
+  .card.recommended { border-color: var(--teal); box-shadow: 0 0 40px rgba(45,212,191,.12); }
+  .card.recommended::before {
+    content: 'Consigliato per questo dispositivo'; position: absolute; top: 0; right: 0;
+    background: linear-gradient(90deg, var(--teal), #1fa896); color: #04211c;
+    font-size: .68rem; font-weight: 700; padding: 5px 12px; border-radius: 0 0 0 12px;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .card:hover { transform: translateY(-3px); border-color: #31456a; }
+  .card.recommended:hover { border-color: var(--teal); }
+  .platform-icon { font-size: 2rem; margin-bottom: 10px; }
+  .card h2 { font-size: 1.35rem; margin-bottom: 4px; }
+  .card .ver { color: var(--teal); font-size: .82rem; font-weight: 600; margin-bottom: 14px; min-height: 1.1em; }
+  .card p { color: var(--muted); font-size: .9rem; line-height: 1.5; margin-bottom: 20px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; width: 100%; justify-content: center;
+    background: linear-gradient(95deg, var(--teal) 0%, #23b8a4 100%); color: #03211c;
+    font-weight: 700; font-size: 1rem; padding: 14px 24px; border-radius: 12px;
+    text-decoration: none; transition: filter .15s, transform .1s; border: none; cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .btn:active { transform: scale(.98); }
+  .btn small { font-weight: 500; opacity: .75; }
+  .btn-android { background: linear-gradient(95deg, var(--sunset-light), var(--sunset)); color: #2d1502; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 52px 0; }
+  .feature { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .feature .fi { font-size: 1.5rem; margin-bottom: 8px; }
+  .feature h3 { font-size: .98rem; margin-bottom: 6px; color: var(--teal-light); }
+  .feature p { color: var(--muted); font-size: .84rem; line-height: 1.5; }
+  details {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 22px; margin-bottom: 12px;
+  }
+  summary { cursor: pointer; font-weight: 600; font-size: .95rem; color: var(--sunset-light); list-style: none; }
+  summary::before { content: '▸ '; color: var(--sunset); }
+  details[open] summary::before { content: '▾ '; }
+  details p, details ol { color: var(--muted); font-size: .88rem; line-height: 1.6; margin-top: 12px; padding-left: 4px; }
+  details ol li { margin-bottom: 6px; margin-left: 18px; }
+  details code { background: #0d1420; padding: 2px 7px; border-radius: 5px; color: var(--teal-light); font-size: .82rem; }
+  .faq-section { margin-bottom: 56px; }
+  .faq-section h2, .feat-title { text-align: center; font-size: 1.5rem; margin-bottom: 24px; color: var(--text); }
+  footer { text-align: center; padding: 32px 0 40px; color: var(--muted); font-size: .8rem; border-top: 1px solid var(--border); }
+  footer a { color: var(--teal); text-decoration: none; }
+  .badge-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  .badge {
+    border: 1px solid var(--border); border-radius: 999px; padding: 5px 14px;
+    font-size: .76rem; color: var(--muted); background: rgba(21,29,43,.6);
+  }
+  .badge b { color: var(--teal-light); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<div class="container">
+  <header>
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+      <defs>
+        <linearGradient id="neon" x1=".08" y1=".10" x2=".92" y2=".90">
+          <stop stop-color="#8ff7e3"/><stop offset=".34" stop-color="#2dd4bf"/>
+          <stop offset=".68" stop-color="#ffd28f"/><stop offset="1" stop-color="#ff9e3d"/>
+        </linearGradient>
+        <linearGradient id="navGrad" x1=".10" y1=".08" x2=".94" y2=".92">
+          <stop stop-color="#d6fff6"/><stop offset=".40" stop-color="#2dd4bf"/>
+          <stop offset=".74" stop-color="#ffd28f"/><stop offset="1" stop-color="#ff9e3d"/>
+        </linearGradient>
+        <filter id="blurWide" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="11"/></filter>
+        <filter id="blurTight" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
+        <path id="oArc" d="M 398.5 231.0 A 146 146 0 1 1 356.0 150.0" fill="none" stroke-linecap="round"/>
+        <path id="browserArrow" d="M 192 222 L 324 176 C 334 172.5 341.5 180 338 190 L 292 322 C 288.5 332 275 332.5 270.5 323 L 248 273 L 198 250.5 C 188.5 246 182 225.5 192 222 Z"/>
+      </defs>
+      <g stroke="#2dd4bf" fill="none" stroke-opacity=".22" stroke-width="3">
+        <ellipse cx="256" cy="256" rx="74" ry="146" transform="rotate(-18 256 256)"/>
+        <ellipse cx="256" cy="256" rx="146" ry="54" transform="rotate(-18 256 256)"/>
+      </g>
+      <use href="#oArc" stroke="url(#neon)" stroke-width="36" opacity=".38" filter="url(#blurWide)"/>
+      <use href="#oArc" stroke="url(#neon)" stroke-width="32" opacity=".82" filter="url(#blurTight)"/>
+      <use href="#oArc" stroke="url(#neon)" stroke-width="30"/>
+      <use href="#oArc" stroke="#ffffff" stroke-opacity=".38" stroke-width="8"/>
+      <use href="#browserArrow" fill="url(#navGrad)" opacity=".34" filter="url(#blurWide)"/>
+      <use href="#browserArrow" fill="url(#navGrad)" opacity=".78" filter="url(#blurTight)"/>
+      <use href="#browserArrow" fill="url(#navGrad)"/>
+      <use href="#browserArrow" fill="#ffffff" fill-opacity=".18"/>
+    </svg>
+    <h1>OStream</h1>
+    <p class="tagline">Il browser per lo streaming: <b>adblock integrato</b>, <b>scudo anti-popup</b> e <b>ripresa automatica</b> se il video si interrompe — anche quando il sito cambia dominio.</p>
+    <div class="badge-row">
+      <span class="badge"><b>116.000+</b> regole adblock</span>
+      <span class="badge">Scudo <b>anti-popup</b></span>
+      <span class="badge"><b>Riprendi</b> da dove eri</span>
+      <span class="badge">Aggiornamenti <b>automatici</b></span>
+    </div>
+  </header>
+
+  <div class="downloads">
+    <div class="card" id="card-windows">
+      <div class="platform-icon">🖥️</div>
+      <h2>OStream per Windows</h2>
+      <div class="ver" id="ver-windows">…</div>
+      <p>Versione portable: nessuna installazione, nessun dato fuori dal tuo PC. DRM Widevine incluso. Windows 10/11 a 64 bit.</p>
+      <a class="btn" id="dl-windows" href="#"><span>⬇</span> Scarica per Windows <small id="size-windows"></small></a>
+    </div>
+    <div class="card" id="card-android">
+      <div class="platform-icon">📱</div>
+      <h2>OStream per Android</h2>
+      <div class="ver" id="ver-android">…</div>
+      <p>App leggerissima (~1 MB) con lo stesso motore anti-interruzioni. Android 8.0 o superiore. Installazione manuale (sideload).</p>
+      <a class="btn btn-android" id="dl-android" href="#"><span>⬇</span> Scarica per Android <small id="size-android"></small></a>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feature"><div class="fi">🛡️</div><h3>Adblock completo</h3><p>116.000+ regole EasyList/EasyPrivacy più filtri anti-clickjack dedicati, aggiornati ogni 24 ore.</p></div>
+    <div class="feature"><div class="fi">🚫</div><h3>Scudo anti-popup</h3><p>Le reti pubblicitarie aggressive vengono soppresse alla radice: niente finestre indesiderate, niente clickjack.</p></div>
+    <div class="feature"><div class="fi">⚡</div><h3>Streaming-Recovery</h3><p>Minuti di video già scaricati in anticipo: se il server cade, la riproduzione non si accorge di nulla.</p></div>
+    <div class="feature"><div class="fi">▶️</div><h3>Riprendi da dove eri</h3><p>La posizione è legata al contenuto, non al dominio: sopravvive alle rotazioni dei siti di streaming.</p></div>
+  </div>
+
+  <div class="faq-section">
+    <h2>Installazione e configurazione</h2>
+    <details>
+      <summary>📱 Come installare l'app Android</summary>
+      <ol>
+        <li>Scarica il file <code>.apk</code> sul telefono (o scaricalo qui e trasferiscilo)</li>
+        <li>Aprilo dal gestore file o dalle notifiche di download</li>
+        <li>Android chiederà di autorizzare l'installazione da questa fonte — è la procedura normale per le app fuori dal Play Store</li>
+        <li>Gli aggiornamenti successivi arrivano da soli dentro l'app</li>
+      </ol>
+    </details>
+    <details>
+      <summary>🌐 Importante: configura il DNS (una volta sola)</summary>
+      <p>Molti domini di streaming sono soggetti a blocco AGCOM: i DNS degli operatori italiani e quelli di Google <b>non li risolvono affatto</b>, facendo sembrare i siti "morti". La soluzione è il DNS di Cloudflare, senza filtri:</p>
+      <ol>
+        <li><b>Android</b>: Impostazioni → Rete → <b>DNS privato</b> → inserisci <code>one.one.one.one</code></li>
+        <li><b>Windows</b>: Impostazioni → Rete → Proprietà connessione → Assegnazione server DNS → manuale → <code>1.1.1.1</code> e <code>1.0.0.1</code> con DNS-over-HTTPS attivo</li>
+      </ol>
+    </details>
+    <details>
+      <summary>🔒 Privacy e contenuti DRM</summary>
+      <p>OStream non raccoglie alcun dato: niente account, niente telemetria, cronologia e preferiti restano sul tuo dispositivo. Su Windows il DRM Widevine è incluso (RaiPlay e servizi simili funzionano). Su Android i contenuti DRM non sono riproducibili: è un limite tecnico della WebView di sistema, non una scelta.</p>
+    </details>
+  </div>
+
+  <footer>
+    OStream — progetto personale · <a href="https://github.com/musalova/ostream-releases/releases">Tutte le versioni</a> · Nessun dato raccolto, nessuna pubblicità
+  </footer>
+</div>
+
+<script>
+(async function () {
+  const FALLBACK = {
+    windows: { version: '1.1.0', url: 'https://github.com/musalova/ostream-releases/releases/download/desktop-v1.1.0/OStream-Portable.exe' },
+    android: { version: '1.1.0', url: 'https://github.com/musalova/ostream-releases/releases/download/android-v1.1.0/OStream-Android.apk' }
+  };
+  let data = FALLBACK;
+  try {
+    const r = await fetch('latest.json', { cache: 'no-store' });
+    if (r.ok) data = await r.json();
+  } catch (e) { /* fallback ai link incorporati */ }
+
+  function fill(id, info) {
+    const el = document.getElementById('dl-' + id);
+    if (!info || !info.url) { document.getElementById('card-' + id).style.opacity = .55; return; }
+    el.href = info.url;
+    document.getElementById('ver-' + id).textContent = 'v' + info.version;
+    const sizeEl = document.getElementById('size-' + id);
+    if (sizeEl && info.size) sizeEl.textContent = '· ' + info.size;
+  }
+  fill('windows', data.windows || data.desktop);
+  fill('android', data.android);
+
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) document.getElementById('card-android').classList.add('recommended');
+  else if (/Windows/i.test(ua)) document.getElementById('card-windows').classList.add('recommended');
+})();
+</script>
+</body>
+</html>
